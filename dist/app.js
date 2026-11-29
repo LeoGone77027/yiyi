@@ -2,8 +2,12 @@ import { activeQuestions, questions, sections } from './bank.js';
 import { officialFormat, officialListening, officialResources } from './resources.js';
 import { officialAudioPanel, bindOfficialAudio } from './official-audio.js';
 import { bindCoachSettings, coachReady, gradeAnswer, openCoachSettings, transcribeAnswer } from './coach.js';
-import { months, monthName, makeMonthlyGroups, importedQuestions, importMonthlyFile, downloadTemplate,
+import { months, makeMonthlyGroups, importedQuestions,
   collections, saveToCollection, removeFromCollection } from './monthly.js';
+import { mockPage, fullMockPage, profilePage } from './v4-hub.js';
+import { wordsPage, wordStudyPage, bindWordStudy } from './words-ui.js';
+import { officialMonthlyIndex, officialMonthPage } from './official-monthly.js';
+import { listeningLobby, getPracticeSet, listeningTestPage, bindListeningTest } from './listening-test.js';
 
 const app = document.querySelector('#app');
 const routeTitle = document.querySelector('#current-page');
@@ -23,7 +27,8 @@ const typesBySection = Object.fromEntries(Object.keys(sections).map(section =>
   [section, [...new Set(activeQuestions.filter(question => question.section === section).map(question => question.type))]]));
 const sectionPairs = Object.entries(sections);
 const pageNames = { home: '练习概览', bank: '分科题库', play: '做题', mistakes: '错题本', history: '练习记录',
-  resources: '备考资源', 'speaking-audio': 'ETS 口语原声', monthly: '每月题集', month: '题集详情', detail: '题目详情', collections: '我的收藏' };
+  resources: '备考资源', 'speaking-audio': 'ETS 口语原声', monthly: '每月官方题集', month: '题集详情', detail: '题目详情', collections: '我的收藏',
+  mock: '模考', 'mock-all': '全科模考', 'listen-test': '听力模考', words: '单词', 'word-study': '单词背诵', profile: '个人中心' };
 const activityKey = 'toefl-focus.activity.v1';
 const draftKey = 'toefl-focus.draft.';
 const alphabet = 'ABCD';
@@ -120,7 +125,7 @@ function filteredQuestions({ section, level, type }) {
 }
 
 function questionLink(question, context = {}) {
-  if (!question.examDate && question.section === 'listening') return '#bank?section=listening';
+  if (!question.examDate && question.section === 'listening') return '#listen-test';
   if (!question.examDate && question.type === '听后复述') return '#speaking-audio';
   return escape(route('play', { id: question.id, ...context }));
 }
@@ -144,7 +149,7 @@ function empty(icon, name, description, action = '', link = '#bank') {
 
 function subjectCard(id, section) {
   const count = activeQuestions.filter(question => question.section === id).length;
-  return '<a class="subject-card" href="' + route('bank', {section: id}) + '">' +
+  return '<a class="subject-card" href="' + (id === 'listening' ? '#listen-test' : route('bank', {section: id})) + '">' +
     '<div class="subject-top"><span class="subject-icon ' + section.color + '" aria-hidden="true"><i class="symbol ' + section.icon + '"></i></span>' +
     '<span class="count">' + (id === 'listening' ? 'ETS 原声' : count + ' 道题') + '</span></div><h3>' + section.name + '<small lang="en">' + section.en + '</small></h3>' +
     '<p>' + section.description + '</p></a>';
@@ -176,10 +181,10 @@ function home() {
     '<section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><div class="hero-kicker" lang="en">TOEFL iBT · 2026</div>' +
     '<h2 id="hero-title">今天，练哪一科？</h2><p>从一道题开始，听说读写各练一项技能。</p>' +
     '<div class="action-row hero-actions"><a href="' + questionLink(next, {section: next.section}) + '" class="button primary">' +
-    (activity.length && hasUnfinished ? '继续练习' : '开始练习') + '</a><a href="#bank?section=listening" class="button quiet">ETS 原声听力</a></div></div>' +
+    (activity.length && hasUnfinished ? '继续练习' : '开始练习') + '</a><a href="#mock" class="button quiet">进入模考</a></div></div>' +
     '<div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><span class="orbit-center">✦</span><span class="orbit-node"></span><span class="orbit-node"></span></div></section>' +
     '<div class="stats">' + stat('▤', '站内原创题', activeQuestions.length) + stat('✓', '已练题目', latest.size) + stat('◎', '客观题正确率', accuracy) + '</div>' +
-    '<div class="dashboard-grid"><section><div class="section-heading"><h2>分科练习</h2><a href="#bank" class="text-link">全部题目</a></div>' +
+    '<div class="dashboard-grid"><section><div class="section-heading"><h2>分科练习</h2><a href="#mock" class="text-link">模考板块</a></div>' +
     '<div class="subject-grid">' + sectionPairs.map(([id, section]) => subjectCard(id, section)).join('') + '</div></section>' +
     '<section><div class="section-heading"><h2>最近练习</h2><a href="#history" class="text-link">查看记录</a></div>' +
     (activity.length ? '<div class="items compact">' + activity.slice(0, 4).map(record => item(byId.get(record.id), {}, record)).join('') + '</div>' :
@@ -202,7 +207,8 @@ function bank(query) {
     (page < lastPage ? '<a class="button quiet" href="' + escape(route('bank', { ...filters, p: page + 1 })) + '">下一页</a>' : '') + '</nav>' : '';
   const choice = (value, name, picked) => '<option value="' + escape(value) + '"' + (value === picked ? ' selected' : '') + '>' + escape(name) + '</option>';
   const random = available[Math.floor(Math.random() * available.length)];
-  return heading('分科题库', '按 2026 新题型练习。' + (filters.section === 'speaking' ? '口语可录音、转写和批改。' : '')) +
+  return '<div class="archive-toolbar"><a href="#mock" class="text-link">返回模考</a></div>' +
+    heading('分科题库', '按 2026 新题型练习。' + (filters.section === 'speaking' ? '口语可录音、转写和批改。' : '')) +
     (filters.section === 'speaking' ? '<div class="filter-bar"><a class="text-link" href="#speaking-audio">ETS 口语原声与练习卷</a></div>' : '') +
     '<div class="filter-bar"><form id="filters"><label for="section-filter">科目</label><select id="section-filter" name="section">' +
     choice('', '全部科目', filters.section) + sectionPairs.map(([id, section]) => choice(id, section.name, filters.section)).join('') +
@@ -230,7 +236,7 @@ function resources() {
     '<div class="action-row">' + officialLink(['ETS 考试结构', officialFormat]) + officialLink(['ETS 听力说明', officialListening]) + '</div></section>' +
     '<section class="resource-section"><div class="section-heading"><h2>ETS 免费练习</h2></div><div class="resource-grid">' + cards + '</div></section>' +
     '<section class="panel format-panel resource-section"><h2>ETS 原声练习</h2><p>在站内播放 ETS 原始听力音轨或口语提示音轨，再对照官方试卷。</p>' +
-    '<div class="action-row"><a href="#bank?section=listening" class="button primary">开始听力练习</a><a href="#speaking-audio" class="button quiet">ETS 口语原声</a></div></section>';
+    '<div class="action-row"><a href="#listen-test" class="button primary">开始听力练习</a><a href="#speaking-audio" class="button quiet">ETS 口语原声</a></div></section>';
 }
 
 function mistakes() {
@@ -264,81 +270,6 @@ function detailLink(question, context = {}) {
 function monthQuestions(month, origin) {
   return origin === 'imported' ? imported.filter(question => question.examDate.startsWith(month))
     .sort((a, b) => b.examDate.localeCompare(a.examDate)) : monthlyGroups.get(month) || [];
-}
-
-function monthlyIndex() {
-  return heading('每月题集', '按月份打开题集，筛选科目，再进入单题详情。') +
-    '<div class="archive-toolbar"><a href="#collections" class="button quiet">我的收藏</a>' +
-    '<a href="#resources" class="text-link">ETS 官方练习</a></div>' +
-    '<section class="archive-grid" aria-label="2026 年题集">' + months.map(month => {
-      const practice = monthQuestions(month, '');
-      const personal = monthQuestions(month, 'imported');
-      const included = new Set([...practice, ...personal].map(question => question.section));
-      return '<article class="panel archive-card"><a class="archive-title" href="' + route('month', {month}) + '">' +
-        monthName(month) + '<span class="text-link">打开题集</span></a><div class="archive-tags">' +
-        sectionPairs.filter(([id]) => included.has(id)).map(([, section]) => '<span class="tag">' + section.name + '</span>').join('') +
-        '<span class="tag archive-count">' + practice.length + ' 道原创题</span></div>' +
-        '<a class="archive-source" href="' + route('month', {month, origin:'imported'}) + '">真题资料 · ' +
-        (personal.length ? personal.length + ' 道个人导入' : '待导入') + '</a></article>';
-    }).join('') + '</section>';
-}
-
-function importControls() {
-  return '<div class="panel import-panel"><h2>导入本月资料</h2>' +
-    '<p class="muted">选择你已获授权的 JSON。题目按填写的考试日期归档，来源信息会显示在题目详情，记录保存在本机。</p>' +
-    '<div class="action-row"><label for="month-import">选择 JSON</label><input id="month-import" type="file" accept=".json,application/json">' +
-    '<button type="button" class="button quiet" id="month-template">下载导入模板</button></div><p id="month-result" role="status" class="muted"></p></div>';
-}
-
-function monthPage(query) {
-  const context = monthContext(query);
-  const {month, origin, skill} = context;
-  const set = monthQuestions(month, origin);
-  const visible = skill ? set.filter(question => question.section === skill) : set;
-  const counts = Object.fromEntries(sectionPairs.map(([id]) => [id, set.filter(question => question.section === id).length]));
-  const chip = (name, value, count) => '<a class="button archive-chip' + (skill === value ? ' primary' : ' quiet') +
-    '" href="' + route('month', {...context, skill:value}) + '">' + name + ' ' + count + '</a>';
-  const latest = latestAttempts();
-  const list = visible.length ? sectionPairs.filter(([id]) => !skill || id === skill).map(([id, section]) => {
-    const group = visible.filter(question => question.section === id);
-    return group.length ? '<section class="resource-section"><div class="section-heading"><h2>' + section.name + ' · ' + group.length +
-      '</h2></div><div class="items">' + group.map(question => item(question, context, latest.get(question.id), 'detail')).join('') + '</div></section>' : '';
-  }).join('') : empty('▤', '这组暂无题目', origin ? '请导入带考试日期和来源的资料。' : '听力可在 ETS 原声页配合官方试卷练习。');
-  return '<div class="archive-toolbar"><a href="#monthly" class="text-link">返回每月题集</a><a href="#collections" class="text-link">我的收藏</a></div>' +
-    '<section class="panel format-panel archive-cover"><h1>' + monthName(month) + '题集</h1><p>' +
-    (origin ? '个人导入的资料按所填考试日期显示，来源由导入者提供。' : '原创题按月编排，适用于 2026 新版练习。') +
-    '</p><p>共 <strong>' + set.length + '</strong> 道题</p><div class="action-row">' +
-    '<a class="button ' + (origin ? 'quiet' : 'primary') + '" href="' + route('month', {month}) + '">原创月练</a>' +
-    '<a class="button ' + (origin ? 'primary' : 'quiet') + '" href="' + route('month', {month, origin:'imported'}) + '">真题资料</a>' +
-    '<a class="button quiet" href="#bank?section=listening">ETS 原声听力</a></div></section>' +
-    (origin ? importControls() : '') + '<section class="resource-section"><div class="section-heading"><h2>可练习题目 · ' + set.length +
-    '</h2></div><div class="archive-tags">' + chip('全部', '', set.length) + sectionPairs.map(([id, section]) => chip(section.name, id, counts[id])).join('') +
-    '</div></section>' + list;
-}
-
-function bindMonthImport() {
-  const input = document.querySelector('#month-import');
-  if (!input) return;
-  const status = document.querySelector('#month-result');
-  document.querySelector('#month-template').addEventListener('click', downloadTemplate);
-  input.addEventListener('change', async () => {
-    const file = input.files[0];
-    if (!file) return;
-    status.textContent = '正在读取题目…';
-    try {
-      const added = await importMonthlyFile(file);
-      if (!added.length) { status.textContent = '文件中的题目已经导入。'; return; }
-      syncImports();
-      const month = added[0].examDate.slice(0, 7);
-      const target = route('month', {month, origin:'imported'});
-      if (location.hash === target) render();
-      else location.hash = target;
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      input.value = '';
-    }
-  });
 }
 
 function questionDetail(question, query) {
@@ -794,7 +725,10 @@ function render() {
   const speakingAudio = page === 'speaking-audio' || (legacyAudio && question.section === 'speaking');
   const listeningAudio = (page === 'bank' && bankFilters(query).section === 'listening') || (legacyAudio && !speakingAudio);
   const inArchive = ['month','detail','collections'].includes(page) || (page === 'play' && months.includes(query.get('month')));
-  const nav = inArchive ? 'monthly' : page === 'play' ? (query.get('mode') === 'mistakes' ? 'mistakes' : 'bank') : speakingAudio ? 'bank' : page;
+  const mockRoute = ['bank','play','mock-all','listen-test','speaking-audio'].includes(page);
+  const nav = inArchive ? 'monthly' : ['history','mistakes','resources'].includes(page) || (page === 'play' && query.get('mode') === 'mistakes') ?
+    'profile' : mockRoute ? 'mock' : page === 'word-study' ? 'words' : page;
+  const officialSet = page === 'listen-test' ? getPracticeSet(query.get('set')) : null;
   routeTitle.textContent = pageNames[page];
   document.querySelectorAll('[data-nav]').forEach(link => {
     if (nav === link.dataset.nav) link.setAttribute('aria-current', 'page');
@@ -803,10 +737,13 @@ function render() {
 
   const content = {
     home, bank: () => bank(query), mistakes, history, resources,
-    monthly: monthlyIndex, month: () => monthPage(query), detail: () => questionDetail(question, query), collections: collectionPage,
+    monthly: officialMonthlyIndex, month: () => officialMonthPage(query), detail: () => questionDetail(question, query), collections: collectionPage,
+    mock: mockPage, 'mock-all': fullMockPage, profile: profilePage, words: wordsPage, 'word-study': () => wordStudyPage(query),
+    'listen-test': () => officialSet ? listeningTestPage(officialSet) : listeningLobby(),
     play: () => question ? exercise(question, query) : empty('◇', '找不到这道题', '请从题库选择一道题。', '查看题库'),
   };
-  const markup = speakingAudio || listeningAudio ? officialAudioPanel(speakingAudio) : content[page]();
+  const markup = speakingAudio || listeningAudio ? '<div class="archive-toolbar"><a href="#mock" class="text-link">返回模考</a>' +
+    (listeningAudio ? '<a href="#listen-test" class="text-link">进入站内听力模考</a>' : '') + '</div>' + officialAudioPanel(speakingAudio) : content[page]();
   app.innerHTML = '<p class="notice" id="storage-warning" role="status"' + (storageError ? '' : ' hidden') +
     '>浏览器无法保存新记录，本次更改可能仅在当前页面有效。</p>' + markup;
 
@@ -821,9 +758,11 @@ function render() {
     });
   }
   if (page === 'play' && question && !legacyAudio) bindExercise(question, query);
-  if (page === 'month') bindMonthImport();
   if (page === 'detail' && question) bindQuestionDetail(question);
   if (page === 'collections') bindCollections();
+  if (page === 'word-study') bindWordStudy(app, query);
+  if (page === 'listen-test' && officialSet) stopExercise = bindListeningTest(app, officialSet);
+  if (page === 'profile') document.querySelector('#profile-coach').addEventListener('click', openCoachSettings);
 
   if (refreshPage) {
     document.getElementById(refreshPage)?.focus({preventScroll: true});

@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111916">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://www.ets.org https://api.deepseek.com; media-src 'self' blob: https:; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self' https://www.ets.org https://api.deepseek.com; media-src 'self' blob: https:; object-src 'none'; base-uri 'none'">
   <meta name="description" content="TOEFL Focus 提供新版托福原创题库、ETS 原声听力，以及 DeepSeek 口语和写作批改。">
   <title>TOEFL Focus · 托福练习台</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./v4.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -19,12 +20,11 @@
       </a>
       <nav class="nav" aria-label="工作台导航">
         <span class="nav-label">工作台</span>
-        <a href="#home" data-nav="home"><i class="icon" aria-hidden="true">◫</i><span>练习概览</span></a>
-        <a href="#bank" data-nav="bank"><i class="icon" aria-hidden="true">▤</i><span>分科题库</span></a>
-        <a href="#monthly" data-nav="monthly"><i class="icon" aria-hidden="true">▦</i><span>每月题集</span></a>
-        <a href="#mistakes" data-nav="mistakes"><i class="icon" aria-hidden="true">◇</i><span>错题本</span></a>
-        <a href="#history" data-nav="history"><i class="icon" aria-hidden="true">▥</i><span>练习记录</span></a>
-        <a href="#resources" data-nav="resources"><i class="icon" aria-hidden="true">⊞</i><span>备考资源</span></a>
+        <a href="#home" data-nav="home"><i class="icon" aria-hidden="true">◫</i><span>首页</span></a>
+        <a href="#mock" data-nav="mock"><i class="icon" aria-hidden="true">▤</i><span>模考</span></a>
+        <a href="#monthly" data-nav="monthly"><i class="icon" aria-hidden="true">▦</i><span>题集</span></a>
+        <a href="#words" data-nav="words"><i class="icon" aria-hidden="true">▣</i><span>单词</span></a>
+        <a href="#profile" data-nav="profile"><i class="icon" aria-hidden="true">◎</i><span>个人中心</span></a>
       </nav>
       <div class="sidebar-bottom"><span class="local-icon" aria-hidden="true">⌁</span><span><strong>本机练习空间</strong><small>进度保存在此浏览器</small></span></div>
     </aside>

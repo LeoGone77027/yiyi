@@ -61,11 +61,22 @@ export function parseAudioZip(bytes) {
   return { bytes, tracks };
 }
 
+async function audioBlob(parts, fallback) {
+  const blob = new Blob(parts);
+  const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  const text = new TextDecoder().decode(bytes);
+  const detected = text.startsWith('OggS') ? 'audio/ogg' :
+    text.startsWith('RIFF') && text.slice(8, 12) === 'WAVE' ? 'audio/wav' :
+    text.startsWith('ID3') || (bytes[0] === 255 && (bytes[1] & 224) === 224) ? 'audio/mpeg' :
+    text.slice(4, 8) === 'ftyp' ? 'audio/mp4' : fallback;
+  return blob.slice(0, blob.size, detected);
+}
+
 export async function openAudioTrack(archive, track) {
   const chunk = new Uint8Array(archive.bytes, track.position, track.compressedSize);
   if (track.method === 0) {
     if (chunk.byteLength !== track.size) throw new Error('音轨长度与索引不符。');
-    return new Blob([chunk], { type: track.mime });
+    return audioBlob([chunk], track.mime);
   }
   if (typeof DecompressionStream !== 'function') throw new Error('当前浏览器无法解包，请用最新版浏览器或使用 ETS 在线版。');
   const reader = new Blob([chunk]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
@@ -84,7 +95,7 @@ export async function openAudioTrack(archive, track) {
     reader.releaseLock();
   }
   if (length !== track.size) throw new Error('音轨解包不完整。');
-  return new Blob(parts, { type: track.mime });
+  return audioBlob(parts, track.mime);
 }
 
 function describeTrack(track) {
