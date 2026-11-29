@@ -760,7 +760,7 @@ function render() {
   if (page === 'play' && question && !legacyAudio) bindExercise(question, query);
   if (page === 'detail' && question) bindQuestionDetail(question);
   if (page === 'collections') bindCollections();
-  if (page === 'word-study') bindWordStudy(app, query);
+  if (page === 'word-study') stopExercise = bindWordStudy(app, query);
   if (page === 'listen-test' && officialSet) stopExercise = bindListeningTest(app, officialSet);
   if (page === 'profile') document.querySelector('#profile-coach').addEventListener('click', openCoachSettings);
 

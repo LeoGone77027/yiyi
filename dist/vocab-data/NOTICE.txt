@@ -1,0 +1,23 @@
+TOEFL Focus V5 词库来源与许可
+
+听力 4,055 词，阅读 5,318 词，口语 2,250 词，写作 925 词。
+各组内按词头去重。适用于多个场景的词可出现在不同组。
+保留 V4 的手选词条及其进度，扩展词由公开词典和词频资料筛选。
+
+ECDICT
+扩展词条的中文义项、音标和部分排序依据，已进行筛选和格式整理。
+https://github.com/skywind3000/ECDICT
+使用的压缩快照由 lingua-translate 封装。
+https://github.com/sundaydev-arch/lingua-translate/tree/50f13c639ec13169cb9a736985334721685f01fc
+MIT 许可见 LICENSE-ECDICT.txt。
+
+Princeton WordNet 3.1
+扩展词条英文释义和例句，按词条抽取整理。通过 wordnet-db 3.1.14 获取。
+https://wordnet.princeton.edu/
+https://www.npmjs.com/package/wordnet-db
+许可证见 LICENSE-WordNet-3.1.txt 和 LICENSE-wordnet-db.txt。
+
+SUBTLEX-US
+选词时参考美式英语字幕语料中的词频，由 subtlex-word-frequencies 2.0.0 提供。
+https://github.com/words/subtlex-word-frequencies
+许可见 LICENSE-SUBTLEX.txt。
