@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111916">
+  <meta name="description" content="TOEFL Focus 提供新版托福原创分科练习、即时解析、计时练习和错题重练。">
+  <title>TOEFL Focus · 托福练习台</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="TOEFL Focus 练习概览">
+        <span class="brand-mark" aria-hidden="true"><b></b></span>
+        <span><strong>TOEFL<span> Focus</span></strong><small>托福练习台</small></span>
+      </a>
+      <nav class="nav" aria-label="工作台导航">
+        <span class="nav-label">工作台</span>
+        <a href="#home" data-nav="home"><i class="icon" aria-hidden="true">◫</i><span>练习概览</span></a>
+        <a href="#bank" data-nav="bank"><i class="icon" aria-hidden="true">▤</i><span>分科题库</span></a>
+        <a href="#mistakes" data-nav="mistakes"><i class="icon" aria-hidden="true">◇</i><span>错题本</span></a>
+        <a href="#history" data-nav="history"><i class="icon" aria-hidden="true">▥</i><span>练习记录</span></a>
+      </nav>
+      <div class="sidebar-bottom"><span class="local-icon" aria-hidden="true">⌁</span><span><strong>本机练习空间</strong><small>进度保存在此浏览器</small></span></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="trail"><span>学习工作台</span><span aria-hidden="true">/</span><strong id="current-page">练习概览</strong></div>
+        <div class="top-version"><span class="status-dot" aria-hidden="true"></span> 2026 新版题型</div>
+      </header>
+      <main id="app" class="main" tabindex="-1"></main>
+      <footer class="footer"><span>TOEFL Focus · 原创样题练习</span><a href="https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026" target="_blank" rel="noopener">ETS 官方题型说明</a></footer>
+    </div>
+  </div>
+  <noscript>请开启 JavaScript 后使用练习台。</noscript>
+</body>
+</html>
