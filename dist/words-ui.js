@@ -1,4 +1,4 @@
-import { deckSizes, fetchDeck, searchWords } from './vocabulary-data.js';
+import { deckSizes, fetchDeck, groupDeck, searchWords } from './vocabulary-data.js';
 import { panelOrder, studyArt } from './v4-hub.js';
 
 const key = 'toefl-focus.words.v1';
@@ -79,6 +79,86 @@ function detail(word) {
 export function chosenDeck(query) {
   const id=query.get('section');
   return Object.hasOwn(decks,id) ? id : panelOrder[0];
+}
+
+export function wordTopicPage(query) {
+  const id=chosenDeck(query);
+  const group=query.get('topic') || '';
+  const title=decks[id].name;
+  return '<div class="archive-toolbar"><a class="text-link" href="#words">返回单词分类</a></div>' +
+    '<div class="page-heading v4-heading"><h1>' + title + (group?' · '+safe(group):'') + '</h1><p>查看主题词汇、学习进度和复习状态。</p></div>' +
+    '<div id="topic-loading" role="status" class="muted">正在加载主题进度…</div><div id="topic-workspace" hidden></div>';
+}
+
+export function bindWordTopics(host,query) {
+  const id=chosenDeck(query);
+  const status=host.querySelector('#topic-loading');
+  const workspace=host.querySelector('#topic-workspace');
+  const controller=new AbortController();
+  async function start() {
+    try {
+      const items=await fetchDeck(id,controller.signal);
+      if(controller.signal.aborted) return;
+      const progress=load();
+      const groups=groupDeck(items,id);
+      const selected=groups.find(group=>group.key===query.get('topic'));
+      if(!selected) {
+        status.hidden=true;
+        workspace.hidden=false;
+        workspace.innerHTML='<div class="topic-grid">' + groups.map((group,index)=>{
+          const learned=group.items.filter(word=>progress[word.id]).length;
+          const mastered=group.items.filter(word=>(progress[word.id]?.stage||0)>=2).length;
+          const tone=['blue','amber','mint','violet','coral'][index%5];
+          const href='#word-topic?section='+id+'&topic='+encodeURIComponent(group.key);
+          return '<a class="panel topic-card tone-'+tone+'" href="'+href+'"><span class="tag">'+safe(title)+'</span><h2>'+safe(group.name)+'</h2><p>已学习 '+number.format(learned)+' / '+number.format(group.items.length)+'</p><p>已掌握 '+number.format(mastered)+' / '+number.format(group.items.length)+'</p><progress value="'+mastered+'" max="'+group.items.length+'" aria-label="'+safe(group.name)+'掌握进度"></progress></a>';
+        }).join('')+'</div>';
+        return;
+      }
+      status.hidden=true;
+      workspace.hidden=false;
+      const learned=selected.items.filter(word=>progress[word.id]).length;
+      const mastered=selected.items.filter(word=>(progress[word.id]?.stage||0)>=2).length;
+      workspace.innerHTML='<section class="panel topic-progress"><h2>词汇学习进度</h2><div class="topic-stats"><div><span>主题词汇</span><strong>'+number.format(selected.items.length)+'</strong></div><div><span>已学习</span><strong>'+number.format(learned)+' / '+number.format(selected.items.length)+'</strong></div><div><span>掌握率</span><strong>'+Math.round(100*mastered/selected.items.length)+'%</strong></div></div></section><section class="panel"><h2>本主题词表</h2><div class="items">'+selected.items.slice(0,30).map(word=>'<details class="panel word-list"><summary lang="en">'+safe(word.term)+'</summary>'+detail(word)+'</details>').join('')+'</div></section><div class="topic-start"><button class="button primary" type="button" id="start-topic">开始学习</button></div>';
+      workspace.querySelector('#start-topic').addEventListener('click',()=>startTopicSession(host,id,selected.items));
+    } catch {
+      if(!controller.signal.aborted) status.textContent='主题词表暂时无法加载。';
+    }
+  }
+  start();
+  return ()=>controller.abort();
+}
+
+function titleFor(key) {
+  return {listening:'听力',speaking:'口语',reading:'阅读',writing:'写作'}[key] || key;
+}
+
+function startTopicSession(host,id,items) {
+  const workspace=host.querySelector('#topic-workspace');
+  const progress=load();
+  const queue=items.filter(word=>!progress[word.id] || progress[word.id].due<=Date.now());
+  const session=queue.length?queue:items;
+  let index=0,revealed=false;
+  function render() {
+    if(index>=session.length){workspace.innerHTML='<section class="panel word-flash"><h2>本轮学习完成</h2><p class="muted">已完成 '+session.length+' 张词卡。</p><a class="button quiet" href="#word-topic?section='+id+'&topic='+encodeURIComponent(topicKey)+'">返回主题</a></section>';return;}
+    const word=session[index];
+      workspace.innerHTML='<section class="panel word-flash"><div class="section-heading"><span class="tag">第 '+(index+1)+' / '+session.length+' 题</span><span class="tag">学习中</span></div><button type="button" class="topic-card-face" id="flip-word"><span lang="en">'+safe(word.term)+'</span><small>'+ (revealed?detail(word):'点击查看释义') +'</small></button><div class="action-row topic-controls"><button class="button quiet" id="word-again" '+(!revealed?'hidden':'')+'>不熟</button><button class="button quiet" id="pause-topic">暂停</button><button class="button primary" id="word-known" '+(!revealed?'hidden':'')+'>我会</button></div></section>';
+    workspace.querySelector('#flip-word').addEventListener('click',()=>{revealed=true;render();});
+    workspace.querySelector('#pause-topic').addEventListener('click',()=>location.hash='#word-topic?section='+id+'&topic='+encodeURIComponent(topicKey));
+    if(revealed) {
+      workspace.querySelector('#word-again').addEventListener('click',()=>advance(false));
+      workspace.querySelector('#word-known').addEventListener('click',()=>advance(true));
+    }
+    function advance(known) {
+      const previous=progress[word.id];
+      progress[word.id]=scheduleWord(previous,known);
+      save(progress);
+      index++;
+      revealed=false;
+      render();
+    }
+  }
+  const topicKey=new URLSearchParams(location.hash.split('?')[1]).get('topic')||'';
+  render();
 }
 
 export function wordStudyPage(query) {

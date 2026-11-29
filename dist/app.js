@@ -5,7 +5,7 @@ import { bindCoachSettings, coachReady, gradeAnswer, openCoachSettings, transcri
 import { months, makeMonthlyGroups, importedQuestions,
   collections, saveToCollection, removeFromCollection } from './monthly.js';
 import { mockPage, fullMockPage, profilePage } from './v4-hub.js';
-import { wordsPage, wordStudyPage, bindWordStudy } from './words-ui.js';
+import { wordsPage, wordStudyPage, wordTopicPage, bindWordTopics, bindWordStudy } from './words-ui.js';
 import { officialMonthlyIndex, officialMonthPage } from './official-monthly.js';
 import { listeningLobby, getPracticeSet, listeningTestPage, bindListeningTest } from './listening-test.js';
 
@@ -28,7 +28,7 @@ const typesBySection = Object.fromEntries(Object.keys(sections).map(section =>
 const sectionPairs = Object.entries(sections);
 const pageNames = { home: '练习概览', bank: '分科题库', play: '做题', mistakes: '错题本', history: '练习记录',
   resources: '备考资源', 'speaking-audio': 'ETS 口语原声', monthly: '每月官方题集', month: '题集详情', detail: '题目详情', collections: '我的收藏',
-  mock: '模考', 'mock-all': '全科模考', 'listen-test': '听力模考', words: '单词', 'word-study': '单词背诵', profile: '个人中心' };
+  mock: '模考', 'mock-all': '全科模考', 'listen-test': '听力模考', words: '单词', 'word-study': '单词背诵', 'word-topic': '词汇分类', 'getting-started': '入门与规划', profile: '个人中心' };
 const activityKey = 'toefl-focus.activity.v1';
 const draftKey = 'toefl-focus.draft.';
 const alphabet = 'ABCD';
@@ -38,6 +38,15 @@ const shortTitles = {
   s01: '独自学习还是小组学习', s02: '想学的新技能', s03: '访客证提醒', s04: '领票安排',
 };
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+function gettingStartedPage() {
+  const resources=[
+    ['2026 新版托福完全解读','了解四科 12 种题型、考试流程和备考重点。','https://github.com/WonderfulClaire/awesome-toefl/blob/main/docs/01-getting-started/new-toefl-2026.md'],
+    ['分数体系与目标设定','结合新版 1–6 分量表设定阶段目标。','https://github.com/WonderfulClaire/awesome-toefl/blob/main/docs/01-getting-started/score-and-cefr.md'],
+    ['备考计划','按剩余时间安排学习节奏和每周任务。','https://github.com/WonderfulClaire/awesome-toefl/blob/main/docs/01-getting-started/study-plans.md'],
+  ];
+  return heading('入门与规划','先了解新版考试，再设定目标并安排学习。')+'<div class="resource-grid">'+resources.map(([name,description,url])=>'<article class="panel resource-card"><h2>'+escape(name)+'</h2><p class="muted">'+escape(description)+'</p><a class="button quiet" href="'+url+'" target="_blank" rel="noopener noreferrer">阅读指南</a></article>').join('')+'</div>';
+}
 
 let storageError = false;
 let stopExercise = () => {};
@@ -739,6 +748,7 @@ function render() {
     home, bank: () => bank(query), mistakes, history, resources,
     monthly: officialMonthlyIndex, month: () => officialMonthPage(query), detail: () => questionDetail(question, query), collections: collectionPage,
     mock: mockPage, 'mock-all': fullMockPage, profile: profilePage, words: wordsPage, 'word-study': () => wordStudyPage(query),
+    'word-topic': () => wordTopicPage(query), 'getting-started': gettingStartedPage,
     'listen-test': () => officialSet ? listeningTestPage(officialSet) : listeningLobby(),
     play: () => question ? exercise(question, query) : empty('◇', '找不到这道题', '请从题库选择一道题。', '查看题库'),
   };
@@ -761,6 +771,7 @@ function render() {
   if (page === 'detail' && question) bindQuestionDetail(question);
   if (page === 'collections') bindCollections();
   if (page === 'word-study') stopExercise = bindWordStudy(app, query);
+  if (page === 'word-topic') stopExercise = bindWordTopics(app, query);
   if (page === 'listen-test' && officialSet) stopExercise = bindListeningTest(app, officialSet);
   if (page === 'profile') document.querySelector('#profile-coach').addEventListener('click', openCoachSettings);
 

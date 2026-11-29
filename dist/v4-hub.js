@@ -1,4 +1,5 @@
 import { officialResources } from './resources.js';
+import { questions } from './bank.js';
 
 export const panelOrder = ['listening', 'speaking', 'reading', 'writing'];
 
@@ -22,11 +23,28 @@ export function studyArt(icon) {
 }
 
 export function mockPage() {
-  return '<div class="page-heading v4-heading"><h1>选择模拟考试科目</h1>' +
-    '<p>按科目计时练习，或进入 ETS 官方全长练习卷。</p></div>' +
-    '<div class="study-grid">' + panelOrder.map(id => card(mock[id])).join('') + card(mock.full, true) + '</div>' +
-    '<div class="study-footer"><a class="text-link" href="#bank">浏览全部站内练习题</a><a class="text-link" href="#monthly">每月官方题集</a></div>';
+  const formats=[
+    {section:'reading',name:'阅读',time:'约 30 分钟 · 约 50 题',types:['补全单词','日常阅读','学术阅读']},
+    {section:'listening',name:'听力',time:'约 29 分钟 · 约 47 题',types:['听后选回答','听对话','听通知','听学术讲话']},
+    {section:'writing',name:'写作',time:'约 23 分钟 · 12 题',types:['组句','写邮件','学术讨论写作']},
+    {section:'speaking',name:'口语',time:'约 8 分钟 · 11 题',types:['跟读','面试式问答']},
+  ];
+  const sectionForType={补全单词:'reading',日常阅读:'reading',学术阅读:'reading',听后选回答:'listening',听对话:'listening',听通知:'listening',听学术讲话:'listening',组句:'writing',写邮件:'writing',学术讨论写作:'writing',跟读:'speaking',面试式问答:'speaking'};
+  const typeNames={'词汇补全':'补全单词','听讲座':'听学术讲话','听公告':'听通知','听后复述':'跟读','访谈应答':'面试式问答','邮件写作':'写邮件','学术讨论':'学术讨论写作','句子重组':'组句','日常阅读':'日常阅读','学术阅读':'学术阅读','选择回应':'听后选回答','校园对话':'听对话'};
+  typeNames['组句练习']='组句';
+  const generatedCounts=questions.reduce((counts,question)=>{
+    const type=typeNames[question.type]||question.type;
+    counts[type]=(counts[type]||0)+1;
+    return counts;
+  },{});
+  const cards=formats.map(format=>{
+    const count=format.types.reduce((sum,type)=>sum+(generatedCounts[type]||0),0);
+    const typeLinks=format.types.map(type=>'<a class="type-chip" href="'+(format.section==='listening'?'#listen-test':'#bank?section='+format.section+'&type='+encodeURIComponent(Object.keys(typeNames).find(key=>typeNames[key]===type)||type))+'">'+type+' · '+(generatedCounts[type]||0)+'</a>').join('');
+    return '<article class="panel exam-section"><div class="section-heading"><div><h2>'+format.name+'</h2><p class="muted">'+format.time+' · 当前 '+count+' 道站内练习</p></div><a class="button quiet" href="'+(format.section==='listening'?'#listen-test':'#bank?section='+format.section)+'">进入练习</a></div><div class="type-grid">'+typeLinks+'</div></article>';
+  }).join('');
+  return '<div class="page-heading v4-heading"><h1>新版 TOEFL iBT 模考</h1><p>阅读与听力采用自适应设计。全程约 2 小时，当前展示 12 种题型。</p></div><div class="stats"><div class="stat"><span>考试结构</span><strong>4 科 · 12 题型</strong></div><div class="stat"><span>全科时长</span><strong>约 90 分钟考试</strong></div><div class="stat"><span>评分量表</span><strong>每科 1–6 分</strong></div></div><div class="mock-sections">'+cards+'</div><div class="study-grid">'+card(mock.full,true)+'</div><div class="study-footer"><a class="text-link" href="#bank">浏览全部站内练习题</a><a class="text-link" href="#monthly">每月 ETS 免费题集</a><a class="text-link" href="https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026" target="_blank" rel="noopener noreferrer">查看 ETS 新版考试说明</a></div>';
 }
+
 
 export function fullMockPage() {
   return '<div class="archive-toolbar"><a class="text-link" href="#mock">返回模考</a></div>' +
