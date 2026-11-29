@@ -1,9 +1,13 @@
+import { readingV2 } from './reading-v2.js';
+import { speakingV2 } from './speaking-v2.js';
+import { writingV2 } from './writing-v2.js';
+
 // Original practice material. IDs are stable across releases.
 export const sections = {
   reading: { name: '阅读', en: 'Reading', icon: 'book', color: 'mint', description: '阅读校园通知和学术短文，训练细节定位与推断。' },
-  listening: { name: '听力', en: 'Listening', icon: 'headphones', color: 'blue', description: '听校园场景和短讲座，练习识别关键信息。' },
-  writing: { name: '写作', en: 'Writing', icon: 'pen', color: 'peach', description: '完成邮件和学术讨论，用范文和清单自查。' },
-  speaking: { name: '口语', en: 'Speaking', icon: 'mic', color: 'violet', description: '限时作答，录音回听，练习表达与复述。' },
+  listening: { name: '听力', en: 'Listening', icon: 'headphones', color: 'blue', description: '播放 ETS 原版录音，对照官方试卷练习。' },
+  writing: { name: '写作', en: 'Writing', icon: 'pen', color: 'peach', description: '练句子重组、邮件与讨论，使用 DeepSeek 批改。' },
+  speaking: { name: '口语', en: 'Speaking', icon: 'mic', color: 'violet', description: '限时访谈应答、录音转写与评分。' },
 };
 
 const notice = {
@@ -154,4 +158,9 @@ export const questions = [
     sample: 'Students who registered after Tuesday should pick up their tickets at the east entrance.',
     checklist: ['保留 who 从句和 after Tuesday', '准确复述 pick up their tickets', '核对地点 at the east entrance'],
   },
+  ...readingV2,
+  ...writingV2,
+  ...speakingV2,
 ];
+
+export const activeQuestions = questions.filter(question => question.section !== 'listening' && question.type !== '听后复述');

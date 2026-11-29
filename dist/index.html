@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111916">
-  <meta name="description" content="TOEFL Focus 提供新版托福原创分科练习、即时解析、计时练习和错题重练。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://www.ets.org https://api.deepseek.com; media-src 'self' blob: https:; object-src 'none'; base-uri 'none'">
+  <meta name="description" content="TOEFL Focus 提供新版托福原创题库、ETS 原声听力，以及 DeepSeek 口语和写作批改。">
   <title>TOEFL Focus · 托福练习台</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -20,8 +21,10 @@
         <span class="nav-label">工作台</span>
         <a href="#home" data-nav="home"><i class="icon" aria-hidden="true">◫</i><span>练习概览</span></a>
         <a href="#bank" data-nav="bank"><i class="icon" aria-hidden="true">▤</i><span>分科题库</span></a>
+        <a href="#monthly" data-nav="monthly"><i class="icon" aria-hidden="true">▦</i><span>每月题集</span></a>
         <a href="#mistakes" data-nav="mistakes"><i class="icon" aria-hidden="true">◇</i><span>错题本</span></a>
         <a href="#history" data-nav="history"><i class="icon" aria-hidden="true">▥</i><span>练习记录</span></a>
+        <a href="#resources" data-nav="resources"><i class="icon" aria-hidden="true">⊞</i><span>备考资源</span></a>
       </nav>
       <div class="sidebar-bottom"><span class="local-icon" aria-hidden="true">⌁</span><span><strong>本机练习空间</strong><small>进度保存在此浏览器</small></span></div>
     </aside>
@@ -31,9 +34,31 @@
         <div class="top-version"><span class="status-dot" aria-hidden="true"></span> 2026 新版题型</div>
       </header>
       <main id="app" class="main" tabindex="-1"></main>
-      <footer class="footer"><span>TOEFL Focus · 原创样题练习</span><a href="https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026" target="_blank" rel="noopener">ETS 官方题型说明</a></footer>
+      <footer class="footer"><span>TOEFL Focus · 原创题库与 ETS 资源</span><a href="#resources">ETS 官方备考资源</a></footer>
     </div>
   </div>
+  <dialog id="coach-settings" class="panel coach-dialog" aria-labelledby="coach-settings-title">
+    <form method="dialog">
+      <h2 id="coach-settings-title">DeepSeek 批改设置</h2>
+      <p id="coach-key-status" class="muted" role="status"></p>
+      <p class="muted">密钥保存在当前页面内存。发起批改时，作答文本直连 DeepSeek。选择转写时，录音也会发送给 DeepSeek，调用会按你的账户计费。</p>
+      <div class="answers">
+        <label for="deepseek-key">API Key</label>
+        <input id="deepseek-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…" maxlength="512">
+        <label for="deepseek-model">批改模型</label>
+        <select id="deepseek-model">
+          <option value="deepseek-flash">DeepSeek Flash</option>
+          <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+        </select>
+      </div>
+      <p class="muted">Base URL <code>https://api.deepseek.com</code><br><a class="text-link" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">申请 API Key</a></p>
+      <div class="action-row">
+        <button class="button primary" value="save">保存到当前页</button>
+        <button class="button quiet" value="cancel" formnovalidate>关闭</button>
+        <button class="button quiet" value="clear" type="button">清除密钥</button>
+      </div>
+    </form>
+  </dialog>
   <noscript>请开启 JavaScript 后使用练习台。</noscript>
 </body>
 </html>
