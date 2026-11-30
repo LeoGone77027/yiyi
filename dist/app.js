@@ -4,7 +4,7 @@ import { officialAudioPanel, bindOfficialAudio } from './official-audio.js';
 import { bindCoachSettings, coachReady, gradeAnswer, openCoachSettings, transcribeAnswer } from './coach.js';
 import { months, makeMonthlyGroups, importedQuestions,
   collections, saveToCollection, removeFromCollection } from './monthly.js';
-import { mockPage, fullMockPage, profilePage } from './v4-hub.js';
+import { mockPage, fullMockPage, etsSimulationPage, profilePage } from './v4-hub.js';
 import { wordsPage, wordStudyPage, wordTopicPage, bindWordTopics, bindWordStudy } from './words-ui.js';
 import { officialMonthlyIndex, officialMonthPage } from './official-monthly.js';
 import { listeningLobby, getPracticeSet, listeningTestPage, bindListeningTest } from './listening-test.js';
@@ -28,7 +28,7 @@ const typesBySection = Object.fromEntries(Object.keys(sections).map(section =>
 const sectionPairs = Object.entries(sections);
 const pageNames = { home: '练习概览', bank: '分科题库', play: '做题', mistakes: '错题本', history: '练习记录',
   resources: '备考资源', 'speaking-audio': 'ETS 口语原声', monthly: '每月官方题集', month: '题集详情', detail: '题目详情', collections: '我的收藏',
-  mock: '模考', 'mock-all': '全科模考', 'listen-test': '听力模考', words: '单词', 'word-study': '单词背诵', 'word-topic': '词汇分类', 'getting-started': '入门与规划', profile: '个人中心' };
+  mock: '模考', 'mock-all': '全科模考', 'ets-sim': 'ETS 站内模拟', 'listen-test': '听力模考', words: '单词', 'word-study': '单词背诵', 'word-topic': '词汇分类', 'getting-started': '入门与规划', guide: '指南', profile: '个人中心' };
 const activityKey = 'toefl-focus.activity.v1';
 const draftKey = 'toefl-focus.draft.';
 const alphabet = 'ABCD';
@@ -41,11 +41,21 @@ const dateFormat = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'nu
 
 function gettingStartedPage() {
   const resources=[
-    ['2026 新版托福完全解读','了解四科 12 种题型、考试流程和备考重点。','https://github.com/WonderfulClaire/awesome-toefl/blob/main/docs/01-getting-started/new-toefl-2026.md'],
-    ['分数体系与目标设定','结合新版 1–6 分量表设定阶段目标。','https://github.com/WonderfulClaire/awesome-toefl/blob/main/docs/01-getting-started/score-and-cefr.md'],
-    ['备考计划','按剩余时间安排学习节奏和每周任务。','https://github.com/WonderfulClaire/awesome-toefl/blob/main/docs/01-getting-started/study-plans.md'],
+    ['2026 新版托福完全解读','了解四科 12 种题型、考试流程和备考重点。','new-format'],
+    ['分数体系与目标设定','结合新版 1–6 分量表设定阶段目标。','score-goals'],
+    ['备考计划','按剩余时间安排学习节奏和每周任务。','study-plans'],
   ];
-  return heading('入门与规划','先了解新版考试，再设定目标并安排学习。')+'<div class="resource-grid">'+resources.map(([name,description,url])=>'<article class="panel resource-card"><h2>'+escape(name)+'</h2><p class="muted">'+escape(description)+'</p><a class="button quiet" href="'+url+'" target="_blank" rel="noopener noreferrer">阅读指南</a></article>').join('')+'</div>';
+  return heading('入门与规划','先了解新版考试，再设定目标并安排学习。')+'<div class="resource-grid">'+resources.map(([name,description,id])=>'<article class="panel resource-card"><h2>'+escape(name)+'</h2><p class="muted">'+escape(description)+'</p><a class="button quiet" href="#guide?id='+id+'">打开指南</a></article>').join('')+'</div>';
+}
+
+function guidePage(query) {
+  const guides={
+    'new-format':['2026 新版托福完全解读','新版 iBT 包含阅读、听力、写作和口语四部分，共 12 种题型。阅读和听力采用自适应形式，写作包含组句、邮件和学术讨论，口语包含跟读和面试式问答。备考时应以新版题型练习为主。'],
+    'score-goals':['分数体系与目标设定','新版各科使用 1–6 分量表。先记录一次完整诊断，再为每科设定目标分数和阶段分数。每周复盘正确率、完成量和口语或写作反馈，按数据调整计划。'],
+    'study-plans':['备考计划','先完成入门解读和一次诊断。基础阶段每天学习词汇并练习一种题型，强化阶段按科目限时训练，冲刺阶段完成整套练习并集中复盘错题。每周留出固定时间处理口语录音和写作改写。'],
+  };
+  const guide=guides[query.get('id')] || guides['new-format'];
+  return '<div class="archive-toolbar"><a class="text-link" href="#getting-started">返回入门与规划</a></div>'+heading(guide[0],'站内阅读指南')+'<article class="panel guide-content"><p>'+guide[1]+'</p><h2>开始行动</h2><p>回到模考或词汇分类，选择一个小任务开始练习。完成后在个人中心查看记录。</p><div class="action-row"><a class="button primary" href="#mock">进入模考</a><a class="button quiet" href="#words">进入单词</a></div></article>';
 }
 
 let storageError = false;
@@ -734,7 +744,7 @@ function render() {
   const speakingAudio = page === 'speaking-audio' || (legacyAudio && question.section === 'speaking');
   const listeningAudio = (page === 'bank' && bankFilters(query).section === 'listening') || (legacyAudio && !speakingAudio);
   const inArchive = ['month','detail','collections'].includes(page) || (page === 'play' && months.includes(query.get('month')));
-  const mockRoute = ['bank','play','mock-all','listen-test','speaking-audio'].includes(page);
+  const mockRoute = ['bank','play','mock-all','ets-sim','listen-test','speaking-audio'].includes(page);
   const nav = inArchive ? 'monthly' : ['history','mistakes','resources'].includes(page) || (page === 'play' && query.get('mode') === 'mistakes') ?
     'profile' : mockRoute ? 'mock' : page === 'word-study' ? 'words' : page;
   const officialSet = page === 'listen-test' ? getPracticeSet(query.get('set')) : null;
@@ -747,8 +757,8 @@ function render() {
   const content = {
     home, bank: () => bank(query), mistakes, history, resources,
     monthly: officialMonthlyIndex, month: () => officialMonthPage(query), detail: () => questionDetail(question, query), collections: collectionPage,
-    mock: mockPage, 'mock-all': fullMockPage, profile: profilePage, words: wordsPage, 'word-study': () => wordStudyPage(query),
-    'word-topic': () => wordTopicPage(query), 'getting-started': gettingStartedPage,
+    mock: mockPage, 'mock-all': fullMockPage, 'ets-sim': () => etsSimulationPage(query), profile: () => profilePage(query), words: wordsPage, 'word-study': () => wordStudyPage(query),
+    'word-topic': () => wordTopicPage(query), 'getting-started': gettingStartedPage, guide: () => guidePage(query),
     'listen-test': () => officialSet ? listeningTestPage(officialSet) : listeningLobby(),
     play: () => question ? exercise(question, query) : empty('◇', '找不到这道题', '请从题库选择一道题。', '查看题库'),
   };
@@ -756,6 +766,19 @@ function render() {
     (listeningAudio ? '<a href="#listen-test" class="text-link">进入站内听力模考</a>' : '') + '</div>' + officialAudioPanel(speakingAudio) : content[page]();
   app.innerHTML = '<p class="notice" id="storage-warning" role="status"' + (storageError ? '' : ' hidden') +
     '>浏览器无法保存新记录，本次更改可能仅在当前页面有效。</p>' + markup;
+
+  document.querySelectorAll('[data-reset-section]').forEach(button => {
+    button.addEventListener('click', () => {
+      const section=button.dataset.resetSection;
+      if (!window.confirm('确定要重置'+({reading:'阅读',writing:'写作',listening:'听力',speaking:'口语'}[section]||section)+'词汇进度吗？此操作会清除该组学习记录。')) return;
+      try {
+        const saved=JSON.parse(localStorage.getItem('toefl-focus.words.v1')||'{}');
+        for (const key of Object.keys(saved)) if (key.startsWith(section+'-')) delete saved[key];
+        localStorage.setItem('toefl-focus.words.v1',JSON.stringify(saved));
+        render();
+      } catch { storageError=true; render(); }
+    });
+  });
 
   if (speakingAudio || listeningAudio) {
     stopExercise = bindOfficialAudio(app, speakingAudio);

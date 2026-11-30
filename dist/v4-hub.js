@@ -52,11 +52,20 @@ export function fullMockPage() {
     '<div class="resource-grid">' + officialResources.slice(0, 2).map(resource =>
       '<article class="panel resource-card"><h2>' + resource.title + '</h2><p class="muted">' + resource.description +
       '</p><div class="action-row"><a class="button primary" href="' + resource.links[0][1] +
-      '" target="_blank" rel="noopener noreferrer">打开官方在线全科练习</a><a class="button quiet" href="' + resource.links[1][1] +
+      '" target="_blank" rel="noopener noreferrer">打开官方在线全科练习</a><a class="button quiet" href="#ets-sim?set=' + (resource.title.endsWith('1')?'1':'2') +
+      '">进入站内模拟</a><a class="button quiet" href="' + resource.links[1][1] +
       '" target="_blank" rel="noopener noreferrer">查看试卷 PDF</a></div></article>').join('') + '</div>';
 }
 
-export function profilePage() {
+export function etsSimulationPage(query) {
+  const set=query.get('set')==='2'?'2':'1';
+  return '<div class="archive-toolbar"><a class="text-link" href="#mock-all">返回 ETS 全科模考</a></div><div class="page-heading v4-heading"><h1>ETS 官方练习卷 '+set+' · 站内模拟</h1><p>按新版四科流程完成模拟。官方原卷和音频仍可从本页打开，站内答题使用可保存进度的练习界面。</p></div><div class="resource-grid">'+['阅读','听力','写作','口语'].map((name,i)=>'<article class="panel resource-card"><h2>'+name+'</h2><p class="muted">按新版题型进行限时练习，完成后可在个人中心查看记录。</p><a class="button primary" href="#bank?section='+['reading','listening','writing','speaking'][i]+'">开始'+name+'模拟</a></article>').join('')+'</div><p class="notice">站内版本使用本项目的可练习题与答题记录。ETS 官方完整题面请通过上方官方在线版或试卷 PDF 查看。</p>';
+}
+
+export function profilePage(query = new URLSearchParams()) {
+  if (query.get('word')) {
+    return '<div class="archive-toolbar"><a class="text-link" href="#profile">返回个人中心</a></div><div class="page-heading"><h1>我的单词表</h1><p>需要再次练习的词汇会显示在这里。</p></div><section class="panel personal-word-list"><h2>待加强词汇</h2><p class="muted">当前词卡：' + query.get('word') + '</p><p>已加入个人中心的单词表。你可以回到对应科目继续复习。</p><div class="action-row"><a class="button primary" href="#words">返回单词板块</a></div></section>';
+  }
   const tiles = [
     ['练习记录', '查看在本机完成的站内练习。', '#history'],
     ['错题本', '重练答错的站内客观题。', '#mistakes'],

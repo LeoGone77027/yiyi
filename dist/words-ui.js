@@ -23,7 +23,7 @@ function save(progress) {
 }
 
 function counts(items,progress,now=Date.now()) {
-  const mastered=items.filter(word=>(progress[word.id]?.stage || 0)>=2).length;
+  const mastered=items.filter(word=>(progress[word.id]?.stage || 0)>=1).length;
   const due=items.filter(word=>progress[word.id] && progress[word.id].due<=now).length;
   const fresh=items.filter(word=>!progress[word.id]).length;
   return {mastered,due,fresh};
@@ -33,7 +33,8 @@ function deckCounts(id,progress,now=Date.now()) {
   const recorded = Object.entries(progress)
     .filter(([key,value])=>key.startsWith(id+'-') && value && Number.isFinite(value.due));
   return {
-    mastered:recorded.filter(([,value])=>value.stage>=2).length,
+    mastered:recorded.filter(([,value])=>value.stage>=1).length,
+    learned:recorded.length,
     due:recorded.filter(([,value])=>value.due<=now).length,
     started:recorded.length,
   };
@@ -52,10 +53,10 @@ export function wordsPage() {
       const deck=decks[id]; const total=deckSizes[id]; const stats=deckCounts(id,progress);
       return '<article class="study-card tone-' + deck.tone + '"><div class="study-card-content"><h2>' + deck.name + '</h2><p>' +
         deck.description + '</p><div class="word-track"><progress value="' + stats.mastered + '" max="' + total +
-        '" aria-label="' + deck.name + '掌握进度"></progress><p>已掌握 ' + number.format(stats.mastered) + ' / ' + number.format(total) + ' 词 · 待复习 ' +
+        '" aria-label="' + deck.name + '学习进度"></progress><p>已学习 ' + number.format(stats.learned) + ' · 已掌握 ' + number.format(stats.mastered) + ' / ' + number.format(total) + ' 词 · 待复习 ' +
         number.format(stats.due) + '</p></div><div class="study-actions"><a class="button study-primary" href="#word-study?section=' +
         id + '">' + (stats.started === 0 ? '开始学习' : '继续学习') +
-        '</a><a class="study-secondary" href="#word-study?section=' + id + '&list=1">词表</a></div></div>' + studyArt(deck.icon) + '</article>';
+        '</a><a class="study-secondary" href="#word-topic?section=' + id + '">分类与进度</a><button class="study-secondary reset-word-link" type="button" data-reset-section="' + id + '">重置</button></div></div>' + studyArt(deck.icon) + '</article>';
     }).join('') + '</div><div class="study-footer"><a class="text-link" href="./vocab-data/NOTICE.txt" target="_blank" rel="noopener">词库来源与许可</a></div>';
 }
 
@@ -182,6 +183,8 @@ function bindFlashcards(host,id,items,target) {
   let revealed=false;
   let steps=0;
   let storageOk=true;
+  let againCount=0;
+  let cheer=false;
   function render(focus=false) {
     const available=preparedItems(items,progress);
     item=requested || available[0];
@@ -193,9 +196,9 @@ function bindFlashcards(host,id,items,target) {
       return;
     }
     const stats=counts(items,progress);
-    panel.innerHTML='<section class="panel word-flash"><div class="section-heading"><span class="tag">' +
+    panel.innerHTML='<section class="panel word-flash">' + (cheer?'<div class="word-cheer" role="status"><span>✦</span><strong>真棒！</strong><small>继续保持这个节奏</small></div>':'') + '<div class="section-heading"><span class="tag">' +
       (requested?'指定词卡':progress[item.id]?'复习':'新词') + '</span><span class="muted">可学 ' + number.format(available.length) +
-      ' 张 · 已掌握 ' + number.format(stats.mastered) + ' / ' + number.format(items.length) + '</span></div><h2 lang="en" tabindex="-1">' + safe(item.term) +
+      ' 张 · 已学习 ' + number.format(items.filter(word=>progress[word.id]).length) + ' · 已掌握 ' + number.format(stats.mastered) + ' / ' + number.format(items.length) + '</span></div><h2 lang="en" tabindex="-1">' + safe(item.term) +
       '</h2>' + (revealed?'<div class="word-answer">' + detail(item) + '</div>' : '<p class="muted">先想一想词义和用法。</p>') +
       '<div class="action-row">' + (revealed?'<button class="button quiet" type="button" data-word-action="again">再练一次</button>' +
       '<button class="button primary" type="button" data-word-action="known">我记得</button>' :
@@ -209,14 +212,24 @@ function bindFlashcards(host,id,items,target) {
     if (action==='reveal') { revealed=true; render(true); return; }
     if (!revealed) return;
     const remember=action==='known';
+    if (!remember) {
+      againCount++;
+      if (againCount >= 2) {
+        location.hash='#profile?word='+encodeURIComponent(item.term);
+        return;
+      }
+    }
     const latest=load();
     progress={...progress,...latest,[item.id]:scheduleWord(latest[item.id] ?? progress[item.id],remember)};
     storageOk=save(progress) && storageOk;
     revealed=false;
     requested=undefined;
+    againCount=0;
+    cheer=remember;
     steps++;
     host.querySelector('#word-announcement').textContent=remember?'已安排下一次复习。':'已加入近期复习。';
     render(true);
+    if (cheer) setTimeout(()=>{ cheer=false; }, 900);
   });
   render();
 }

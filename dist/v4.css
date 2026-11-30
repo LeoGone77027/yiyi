@@ -54,6 +54,10 @@
 .study-card p { margin-top: 7px; color: var(--tile-muted); max-width: 36ch; }
 .study-actions, .study-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .study-card .study-actions { margin-top: 17px; }
+.reset-word-link { border:0; background:transparent; cursor:pointer; padding:0; }
+.word-cheer { display:grid; place-items:center; gap:5px; margin:14px 0; color:var(--lime); font-size:1.35rem; animation:word-cheer-pop .55s ease both; }
+.word-cheer span { font-size:2.4rem; }
+@keyframes word-cheer-pop { 0% { opacity:0; transform:scale(.6) translateY(12px); } 70% { transform:scale(1.12); } 100% { opacity:1; transform:scale(1); } }
 .study-footer { margin-top: 16px; }
 .study-card .study-primary { border-color: var(--tile-accent); background: var(--tile-accent); color: #1f2423; }
 .study-card .study-primary:hover { filter: brightness(1.09); }

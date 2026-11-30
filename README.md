@@ -12,6 +12,10 @@
 
 在项目根目录运行 `node preview.mjs`，并打开 http://127.0.0.1:4173/。站点部署目录为 `dist/`，无需安装依赖或执行构建。
 
+## V7 离线包
+
+解压后双击 `run-local.bat`，或在 PowerShell 中运行 `./run-local.ps1`，再打开 http://127.0.0.1:4173/。离线包需要电脑已有 Python 3 或 Node.js，浏览器访问本地服务即可。
+
 ## 每月官方题集与站内练习
 
 每月官方题集覆盖 2026 年 1–11 月，从 ETS 免费公开的试卷与专项练习中选材。月份用于安排学习时段。站内原创练习维护于 `dist/reading-v2.js`、`dist/writing-v2.js`、`dist/speaking-v2.js`，已有题目 ID 用于关联本机记录。
