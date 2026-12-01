@@ -153,7 +153,7 @@ function startTopicSession(host,id,items) {
       const previous=progress[word.id];
       progress[word.id]=scheduleWord(previous,known);
       save(progress);
-      index++;
+      if (known) index++;
       revealed=false;
       render();
     }
@@ -183,7 +183,6 @@ function bindFlashcards(host,id,items,target) {
   let revealed=false;
   let steps=0;
   let storageOk=true;
-  let againCount=0;
   let cheer=false;
   function render(focus=false) {
     const available=preparedItems(items,progress);
@@ -212,22 +211,14 @@ function bindFlashcards(host,id,items,target) {
     if (action==='reveal') { revealed=true; render(true); return; }
     if (!revealed) return;
     const remember=action==='known';
-    if (!remember) {
-      againCount++;
-      if (againCount >= 2) {
-        location.hash='#profile?word='+encodeURIComponent(item.term);
-        return;
-      }
-    }
     const latest=load();
     progress={...progress,...latest,[item.id]:scheduleWord(latest[item.id] ?? progress[item.id],remember)};
     storageOk=save(progress) && storageOk;
     revealed=false;
-    requested=undefined;
-    againCount=0;
+    requested=remember ? undefined : item;
     cheer=remember;
-    steps++;
-    host.querySelector('#word-announcement').textContent=remember?'已安排下一次复习。':'已加入近期复习。';
+    if (remember) steps++;
+    host.querySelector('#word-announcement').textContent=remember?'已安排下一次复习。':'请再回忆一次当前词义。';
     render(true);
     if (cheer) setTimeout(()=>{ cheer=false; }, 900);
   });

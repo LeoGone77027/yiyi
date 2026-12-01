@@ -1,6 +1,7 @@
 import { readingV2 } from './reading-v2.js';
 import { speakingV2 } from './speaking-v2.js';
 import { writingV2 } from './writing-v2.js';
+import { practiceV8 } from './practice-v8.js';
 
 // Original practice material. IDs are stable across releases.
 export const sections = {
@@ -161,6 +162,7 @@ export const questions = [
   ...readingV2,
   ...writingV2,
   ...speakingV2,
+  ...practiceV8,
 ];
 
 export const activeQuestions = questions.filter(question => question.section !== 'listening' && question.type !== '听后复述');

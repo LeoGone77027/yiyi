@@ -5,7 +5,7 @@ import { bindCoachSettings, coachReady, gradeAnswer, openCoachSettings, transcri
 import { months, makeMonthlyGroups, importedQuestions,
   collections, saveToCollection, removeFromCollection } from './monthly.js';
 import { mockPage, fullMockPage, etsSimulationPage, profilePage } from './v4-hub.js';
-import { wordsPage, wordStudyPage, wordTopicPage, bindWordTopics, bindWordStudy } from './words-ui.js';
+import { wordsPage, wordStudyPage, wordTopicPage, bindWordTopics, bindWordStudy } from './words-ui.js?v=7.2';
 import { officialMonthlyIndex, officialMonthPage } from './official-monthly.js';
 import { listeningLobby, getPracticeSet, listeningTestPage, bindListeningTest } from './listening-test.js';
 

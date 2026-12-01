@@ -14,7 +14,7 @@
 
 ## V7 离线包
 
-解压后双击 `run-local.bat`，或在 PowerShell 中运行 `./run-local.ps1`，再打开 http://127.0.0.1:4173/。离线包需要电脑已有 Python 3 或 Node.js，浏览器访问本地服务即可。
+在 Windows 上完整解压后双击 `run-local.bat`，浏览器会自动打开 http://127.0.0.1:4173/。关闭时双击同目录的 `stop-local.bat`。启动器使用 Windows 自带的 PowerShell。
 
 ## 每月官方题集与站内练习
 
